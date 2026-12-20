@@ -50,3 +50,8 @@ set -g tide_aws_enabled false
 set -g tide_azure_enabled false
 set -g tide_oci_enabled false
 set -g tide_gcloud_enabled false
+
+# Keep per-machine overrides outside Stow.
+if test -f "$__fish_config_dir/custom.fish"
+    source "$__fish_config_dir/custom.fish"
+end
