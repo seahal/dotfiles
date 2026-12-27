@@ -1,0 +1,37 @@
+# Ligature完全無効（CLIはこれでいい）
+font-feature = -liga
+
+# SSH: install xterm-ghostty terminfo on remote hosts, fall back to
+# xterm-256color when that fails. Unlisted features keep their defaults.
+shell-integration-features = ssh-terminfo,ssh-env
+
+# Cursor（視認性 + ブレ防止）
+cursor-style = block
+
+# Input / UX
+mouse-hide-while-typing = true
+window-padding-balance = true
+
+# Enter制御（これは残してOK）
+keybind = ctrl+enter=text:\n
+
+# Performance（Hyprland対策）
+async-backend = epoll
+
+# 🔴 重要：フォーカス奪取防止
+bell-features = no-attention,no-audio
+
+# Background / transparency
+background-opacity = 1
+background-blur = false
+unfocused-split-opacity = 1
+
+# Send Shift+Enter as CSI-u so TUIs can distinguish it from Enter.
+keybind = shift+enter=csi:13;2u
+
+# Legacy encoding sends Alt+Shift+Enter the same as Alt+Enter; send CSI-u so tmux can match M-S-Enter.
+keybind = alt+shift+enter=csi:13;4u
+
+# Machine-specific overrides (untracked): ~/.config/ghostty/config.local
+# The path is relative to ~/.config/ghostty; "?" ignores it when missing.
+config-file = ?config.local

@@ -1,52 +1,55 @@
-if status is-interactive
-    # Commands to run in interactive sessions can go here
-end
+# ~/.config/fish/config.fish
+# Shared across all machines. Machine-specific settings go in
+# ~/.config/fish/custom.fish (not tracked), which is sourced last.
+# Startup must stay silent and offline: no network, no plugin updates.
 
-# Paths
-fish_add_path $HOME/.local/bin
+# --- Environment (all modes, including `ssh host cmd`) ---
+fish_add_path --path $HOME/.local/bin
 
-# Add-ons
-if type -q zoxide
-    zoxide init fish | source
-end
-
-if type -q mise
-    mise activate fish | source
-end
-
-# abbrs
-abbr --add --global y spf
-abbr --add --global nv nvim
-abbr --add --global e emacs
-
-# setting
 set -gx PAGER less
 set -gx EDITOR nvim
 set -gx VISUAL nvim
 
-# alias
-if type -q eza
-    alias ls='eza'
-    alias ll='eza -ahl --git'
-    alias lt='eza -T'
+# mise: full activation for interactive shells, shims otherwise.
+if type -q mise; and status is-interactive
+    mise activate fish | source
+else if type -q mise
+    mise activate fish --shims | source
 end
 
-if type -q bat
-    alias cat='bat --paging=never'
-end
+# --- Interactive only ---
+if status is-interactive
+    if type -q zoxide
+        zoxide init fish | source
+    end
 
-# Use the system rm command when trash-cli is unavailable.
-function rm
-    if type -q trash-put
-        trash-put $argv
-    else
-        command rm $argv
+    # abbrs
+    abbr --add --global y spf
+    abbr --add --global nv nvim
+    abbr --add --global e 'emacsclient -t'
+
+    # aliases
+    if type -q eza
+        alias ls='eza'
+        alias ll='eza -ahl --git'
+        alias lt='eza -T'
+    end
+
+    if type -q bat
+        alias cat='bat --paging=never'
+    end
+
+    # Use trash-cli when available, otherwise the system rm.
+    function rm
+        if type -q trash-put
+            trash-put $argv
+        else
+            command rm $argv
+        end
     end
 end
 
-# tide
-set -g tide_right_prompt_items status cmd_duration context jobs direnv bun node python rustc java php pulumi ruby go kubectl distrobox toolbox terraform nix_shell crystal elixir zig
-set -g tide_aws_enabled false
-set -g tide_azure_enabled false
-set -g tide_oci_enabled false
-set -g tide_gcloud_enabled false
+# --- Machine-specific overrides (untracked) ---
+if test -r $__fish_config_dir/custom.fish
+    source $__fish_config_dir/custom.fish
+end
